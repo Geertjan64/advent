@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hoe zal ik U ontvangen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@500;600&display=swap">
+<style>
+/* Layout: één smalle leeskolom; bovenaan de adventskrans als voortgang, daaronder de weg van 25 dagen, dan de dag zelf. */
+:root{
+  --bg:#f2f0f5; --surface:#fbfafd; --ink:#231b31; --muted:#655c74; --line:#dcd5e5;
+  --violet:#4a3270; --violet-soft:#e6dff0; --gold:#9a6a14; --flame:#e9a93a; --wax:#5b3f86; --wax-white:#f4efe6;
+  --display:"Cormorant Garamond", "Garamond", "Georgia", serif;
+  --body:"Source Serif 4", "Georgia", "Times New Roman", serif;
+  --ui:"Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14101c; --surface:#1c1727; --ink:#ece6f4; --muted:#a69db5; --line:#2f283f;
+  --violet:#bca6e2; --violet-soft:#2a2240; --gold:#e2b45a; --flame:#f0b44a; --wax:#6d4fa0; --wax-white:#e9e3d8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14101c; --surface:#1c1727; --ink:#ece6f4; --muted:#a69db5; --line:#2f283f;
+  --violet:#bca6e2; --violet-soft:#2a2240; --gold:#e2b45a; --flame:#f0b44a; --wax:#6d4fa0; --wax-white:#e9e3d8; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:40rem;margin:0 auto;padding-block:2.5rem 4rem;display:flex;flex-direction:column;gap:2.25rem}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0;line-height:1.1}
+p{margin:0}
+.label{font-family:var(--ui);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.sr{position:absolute;left:-9999px}
+
+/* Kop */
+.hero{display:flex;flex-direction:column;gap:1rem;text-align:left}
+.hero h1{font-size:clamp(2.4rem,7vw,3.4rem);color:var(--violet)}
+.hero .lead{color:var(--muted);max-width:34rem}
+
+/* Krans */
+.krans{display:flex;align-items:flex-end;gap:clamp(.9rem,4vw,1.6rem);padding:1.25rem 0 0;border-bottom:1px solid var(--line)}
+.candle{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.candle .stick{width:18px;border-radius:3px 3px 2px 2px;background:var(--wax);position:relative}
+.candle.white .stick{background:var(--wax-white);box-shadow:inset 0 0 0 1px var(--line)}
+.candle .wick{width:2px;height:7px;background:var(--muted);margin:0 auto}
+.candle .flame{width:10px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6d8 0 25%,var(--flame) 60%,transparent 72%);
+  opacity:0;transform-origin:50% 100%;filter:drop-shadow(0 0 6px var(--flame))}
+.candle.lit .flame{opacity:1;animation:flicker 2.6s ease-in-out infinite}
+.candle:nth-child(2) .flame{animation-delay:-.7s}.candle:nth-child(3) .flame{animation-delay:-1.3s}.candle:nth-child(4) .flame{animation-delay:-1.9s}
+.candle span{font-family:var(--ui);font-size:.68rem;color:var(--muted);letter-spacing:.04em;padding-bottom:.6rem}
+@keyframes flicker{0%,100%{transform:scale(1) rotate(-1deg)}40%{transform:scale(.94,1.06) rotate(1.5deg)}70%{transform:scale(1.03,.97) rotate(-.5deg)}}
+@media (prefers-reduced-motion:reduce){.candle.lit .flame{animation:none}}
+
+/* Lezer */
+.reader{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;font-family:var(--ui);font-size:.85rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:.35rem .9rem;border-radius:999px;color:var(--muted);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--violet);color:var(--bg)}
+.reader input{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:.35rem .6rem;width:9.5rem}
+.reader .hint{color:var(--muted);flex-basis:100%;font-size:.78rem}
+
+/* Weg van 25 dagen */
+.weg{display:flex;flex-direction:column;gap:.9rem}
+.week{display:grid;grid-template-columns:7.5rem 1fr;gap:.75rem;align-items:center}
+.week .label{line-height:1.3}
+.week .label b{display:block;font-family:var(--display);font-size:1.05rem;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:600}
+.dots{display:flex;flex-wrap:wrap;gap:.4rem}
+.dot{width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-family:var(--ui);font-size:.85rem;font-weight:500;
+  font-variant-numeric:tabular-nums;color:var(--muted);display:grid;place-items:center;position:relative}
+.dot.future{opacity:.55}
+.dot.today{border-color:var(--gold);color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent)}
+.dot.done{background:var(--violet);border-color:var(--violet);color:var(--bg)}
+.dot[aria-current="true"]{outline:2px solid var(--ink);outline-offset:2px}
+.dot.xmas{border-style:double;border-width:3px}
+@media (max-width:30rem){.week{grid-template-columns:1fr;gap:.4rem}}
+
+/* Dag */
+article{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(1.25rem,4vw,2.25rem);display:flex;flex-direction:column;gap:1.9rem}
+.dayhead{display:flex;flex-direction:column;gap:.5rem}
+.dayhead h2{font-size:clamp(1.9rem,5.5vw,2.5rem)}
+.dayhead .meta{display:flex;flex-wrap:wrap;gap:.35rem 1rem}
+.notice{font-family:var(--ui);font-size:.85rem;background:var(--violet-soft);color:var(--ink);padding:.6rem .85rem;border-radius:8px}
+.step{display:grid;grid-template-columns:3.4rem 1fr;gap:1rem}
+.step .min{font-family:var(--ui);font-size:.72rem;color:var(--gold);font-weight:600;letter-spacing:.06em;padding-top:.3rem;font-variant-numeric:tabular-nums}
+.step h3{font-size:1.35rem;margin-bottom:.45rem}
+.step .body{min-width:0;display:flex;flex-direction:column;gap:.75rem}
+.verse{margin:0;font-family:var(--display);font-style:italic;font-size:1.32rem;line-height:1.45;color:var(--violet);border-left:2px solid var(--gold);padding-left:1rem}
+.verse cite{display:block;font-family:var(--ui);font-style:normal;font-size:.75rem;letter-spacing:.06em;color:var(--muted);margin-top:.4rem}
+.ref{font-weight:600}
+.small{font-size:.92rem;color:var(--muted)}
+.timer{align-self:flex-start;font-family:var(--ui);font-size:.85rem;font-weight:500;border:1px solid var(--line);background:transparent;border-radius:999px;padding:.4rem 1rem;font-variant-numeric:tabular-nums}
+.timer.running{border-color:var(--gold);color:var(--gold)}
+textarea{font:inherit;font-size:1rem;width:100%;box-sizing:border-box;min-height:6.5rem;resize:vertical;border:1px solid var(--line);border-radius:10px;
+  padding:.75rem .9rem;background:var(--bg);color:var(--ink);line-height:1.55}
+.saved{font-family:var(--ui);font-size:.75rem;color:var(--muted);min-height:1em}
+.share{background:var(--violet-soft);border-radius:10px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.35rem}
+.prayer{font-style:italic}
+.sing{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+.finish{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:1.4rem}
+.btn{font-family:var(--ui);font-size:.9rem;font-weight:600;border-radius:999px;padding:.65rem 1.3rem;border:1px solid var(--violet);background:var(--violet);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--violet)}
+.nav{display:flex;gap:.5rem}
+.nav button{font-family:var(--ui);font-size:.85rem;border:1px solid var(--line);background:transparent;border-radius:999px;padding:.5rem .9rem;color:var(--muted)}
+.nav button:disabled{opacity:.35;cursor:default}
+@media (max-width:30rem){.step{grid-template-columns:1fr;gap:.2rem}.step .min{padding-top:0}}
+
+/* Aantekeningen */
+.notes{display:flex;flex-direction:column;gap:1rem}
+.notes .item{border-top:1px solid var(--line);padding-top:.9rem}
+.notes .item p{white-space:pre-wrap}
+footer{font-size:.85rem;color:var(--muted);display:flex;flex-direction:column;gap:.5rem;border-top:1px solid var(--line);padding-top:1.4rem}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="label">Advent 2026 · Voor Geert en Sophie · 10 minuten per dag</span>
+    <h1>Hoe zal ik U ontvangen</h1>
+    <p class="lead">Van 1 tot en met 25 december elke dag een Schriftgedeelte, een korte overdenking, een vraag om op te schrijven en een gebed. Ieder loopt de weg in zijn of haar eigen tempo. Eén vraag per dag is bedoeld om later samen te delen.</p>
+    <div class="krans" id="krans" aria-label="Adventskaarsen"></div>
+    <div class="reader">
+      <span class="label">Wie leest er?</span>
+      <div class="seg" role="group" aria-label="Kies lezer">
+        <button id="rA" type="button" aria-pressed="true">Geert</button>
+        <button id="rB" type="button" aria-pressed="false">Sophie</button>
+      </div>
+      <label class="sr" for="rname">Naam van deze lezer</label>
+      <input id="rname" type="text" placeholder="Naam" maxlength="24" autocomplete="off">
+      <span class="hint">Geert en Sophie houden ieder een eigen voortgang en eigen aantekeningen bij, in deze browser. Lezen jullie op één telefoon of laptop, kies dan steeds je eigen naam.</span>
+    </div>
+  </header>
+
+  <nav class="weg" id="weg" aria-label="De 25 dagen"></nav>
+
+  <main id="dag"></main>
+
+  <section id="notes" class="notes" hidden></section>
+
+  <footer>
+    <p>Bijbelcitaten uit de Herziene Statenvertaling © 2010 Royal Jongbloed. Lees het hele gedeelte in je eigen Bijbel. Psalmen naar de berijming van 1773; zing gerust een ander vers of een andere berijming als je dat gewend bent.</p>
+    <p>Je aantekeningen worden alleen in deze browser bewaard. Niemand anders kan ze lezen.</p>
+  </footer>
+</div>
+
+<script>
+const WEKEN=[
+  {naam:"De belofte",sub:"1e advent",van:1,tot:5},
+  {naam:"De profeten",sub:"2e advent",van:6,tot:12},
+  {naam:"De aankondiging",sub:"3e advent",van:13,tot:19},
+  {naam:"De Koning komt",sub:"4e advent",van:20,tot:24},
+  {naam:"Kerstfeest",sub:"25 december",van:25,tot:25}
+];
+const DAGEN=[
+{t:"De eerste belofte",lees:"Genesis 3:8-15",vers:"En Ik zal vijandschap teweegbrengen tussen u en de vrouw, en tussen uw nageslacht en haar Nageslacht; Dat zal u de kop vermorzelen, en u zult Het de hiel vermorzelen.",vref:"Genesis 3:15",
+ o:["Advent begint niet in Bethlehem. Het begint in een hof waar het misging. Adam en Eva verstoppen zich tussen de bomen. Schaamte, angst en schuld zijn de wereld binnengekomen.","En dan zoekt God hen op. ‘Waar bent u?’ is geen vraag van iemand die het antwoord niet weet. Het is de stem van een God die Zijn schepsel niet loslaat.","Midden in het vonnis klinkt een belofte. Uit het nageslacht van de vrouw zal Iemand komen die de slang de kop vermorzelt, al wordt Hij Zelf daarbij getroffen. De kerk noemt dit de moederbelofte: de eerste keer dat het Evangelie klinkt. Alles wat volgt, tot aan de kribbe en het kruis, is de uitwerking van dit ene woord.","Daarom mag je Advent eerlijk beginnen. Met de erkenning dat ook jij je soms verschuilt, en met verwondering dat God je toch zoekt."],
+ v:"Waar verstop jij je soms voor God? Wat zou het betekenen om vandaag op Zijn roepstem te antwoorden?",
+ d:"Welk woord uit Genesis 3 bleef bij je hangen?",
+ g:"Heere God, U zocht Adam en Eva op toen zij zich verborgen. Zoek ook mij op. Leer mij in deze weken te verlangen naar Hem Die U beloofd hebt. Amen.",
+ z:"Psalm 130:1",hc:"Heidelbergse Catechismus, Zondag 6 (vraag 19)"},
+{t:"Een zegen voor alle volken",lees:"Genesis 12:1-9",vers:"Ik zal zegenen wie u zegenen, wie u vervloekt, zal Ik vervloeken. En in u zullen alle geslachten van de aardbodem gezegend worden.",vref:"Genesis 12:3",
+ o:["Abram is vijfenzeventig als God hem roept. Hij moet zijn land, zijn familie en zijn vaders huis verlaten, naar een land dat God hem ‘wijzen zal’. Een kaart krijgt hij niet. Alleen een belofte.","Die belofte is groot: een volk, een naam, een zegen. Maar opvallend is waar de zegen naartoe stroomt. ‘In u zullen alle geslachten van de aardbodem gezegend worden.’ Paulus schrijft later dat God hiermee het Evangelie al vooruit aan Abraham verkondigde (Galaten 3:8).","Dat betekent dat het Kind van Bethlehem niet alleen voor Israël kwam. Hij kwam ook voor ons, ver weg in Noord-Europa, mensen die eeuwenlang niets van Abrahams God wisten.","Geloven begint hier: op weg gaan op Gods woord alleen, zonder dat je de hele weg al ziet."],
+ v:"Waar vraagt God van jou om op Zijn woord te vertrouwen, terwijl je de weg nog niet overziet?",
+ d:"Voor wie zou je deze week tot een zegen willen zijn?",
+ g:"Trouwe God, U riep Abram en U riep ook mij. Geef mij een hart dat op U vertrouwt, ook als ik niet weet waar de weg heen gaat. Maak mij tot een zegen. Amen.",
+ z:"Psalm 67:1"},
+{t:"God zal Zelf voorzien in het lam",lees:"Genesis 22:1-14",vers:"Abraham zei: God zal Zelf voorzien in het lam voor het brandoffer, mijn zoon. En zij gingen samen verder.",vref:"Genesis 22:8",
+ o:["Het is een van de moeilijkste hoofdstukken uit de Bijbel. Een vader die met zijn zoon de berg op gaat. Isaak draagt het hout. ‘Waar is het lam?’ vraagt hij.","Abrahams antwoord is een belijdenis: ‘God zal Zelf voorzien in het lam.’ En God doet het. Isaak wordt gespaard; een ram in de struiken neemt zijn plaats in.","Eeuwen later, op diezelfde bergen van Moria, waar Jeruzalem gebouwd zou worden, spaart God Zijn eigen Zoon niet (Romeinen 8:32). Er komt geen ram meer in Zijn plaats. Hij is Zelf het Lam.","Wie naar de kribbe kijkt, mag dat niet vergeten. Het Kind komt als het Lam dat de zonde van de wereld wegneemt. Kerst zonder Goede Vrijdag wordt sentiment. Kerst met Goede Vrijdag wordt Evangelie."],
+ v:"Wat betekent het voor jou dat God ‘voorziet’, ook als jij nog niet ziet hoe?",
+ d:"Waar heb je dit jaar gemerkt dat God voor je zorgde?",
+ g:"Heere, U hebt voorzien in het Lam dat ik zelf nooit kon brengen. Dank U dat U Uw Zoon niet hebt gespaard. Leer mij U te vertrouwen op de berg en in het dal. Amen.",
+ z:"Psalm 40:1"},
+{t:"Een Ster uit Jakob",lees:"Numeri 24:15-19",vers:"Ik zie Hem, maar niet nu; ik aanschouw Hem, maar niet van nabij. Er komt een Ster voort uit Jakob, en er komt een Scepter op uit Israël.",vref:"Numeri 24:17",
+ o:["Bileam is een heidense ziener. Koning Balak huurt hem in om Israël te vervloeken. Maar telkens als hij zijn mond opent, komt er zegen uit. God laat Zich niet tegenhouden, zelfs niet door een betaalde vervloeker.","En dan ziet Bileam iets in de verte: een Ster uit Jakob, een Scepter uit Israël. Eeuwen later zullen wijzen uit het Oosten een ster volgen naar Bethlehem.","Toch is er iets droevigs aan Bileam. ‘Ik zie Hem, maar niet nu; ik aanschouw Hem, maar niet van nabij.’ Hij wist ervan, maar hij kwam nooit dichterbij. De wijzen deden dat wel. Zij gingen op weg en knielden neer.","Je kunt het kerstverhaal goed kennen en het toch alleen van een afstand bekijken."],
+ v:"Ken jij Christus vooral ‘van een afstand’? Wat zou het voor jou betekenen om dichterbij te komen?",
+ d:"Wat helpt jou om Christus niet alleen te kennen, maar ook te zoeken?",
+ g:"Heere Jezus, U bent de Ster uit Jakob. Laat mij U niet alleen van verre zien. Trek mij dichterbij, zodat ik U aanbid zoals de wijzen. Amen.",
+ z:"Psalm 19:1"},
+{t:"Een huis voor altijd",lees:"2 Samuël 7:1-16",vers:"Uw huis en uw koningschap zullen tot in eeuwigheid bestendig zijn voor uw aangezicht; uw troon zal vast zijn tot in eeuwigheid.",vref:"2 Samuël 7:16",
+ o:["David woont in een paleis van cederhout en wil nu ook voor God een huis bouwen. Een goed voornemen. Maar God draait het om: de HEERE zal voor David een huis maken.","Zo werkt genade. Wij willen iets voor God doen; God wil eerst iets voor ons doen. Hij belooft David een Zoon wiens koningschap nooit zal eindigen.","Davids huis lijkt later te vergaan. Koningen falen, Jeruzalem valt, het volk gaat in ballingschap. Maar duizend jaar later zegt de engel Gabriël tegen Maria: ‘God de Heere zal Hem de troon van Zijn vader David geven’ (Lukas 1:32).","God vergeet Zijn beloften niet, ook niet als ze eeuwen lijken te slapen. Daarop mag je bouwen."],
+ v:"Probeer jij soms eerst iets voor God te doen voordat je durft te ontvangen wat Hij geeft?",
+ d:"Wat heeft God dit jaar in jouw leven ‘gebouwd’?",
+ g:"Heere, U bouwt Uw huis en Uw koninkrijk, niet ik. Leer mij ontvangen voordat ik geef, en rusten in Uw beloften die vast zijn tot in eeuwigheid. Amen.",
+ z:"Psalm 89:1"},
+{t:"Immanuel",lees:"Jesaja 7:1-14",vers:"Daarom zal de Heere Zelf u een teken geven: Zie, de maagd zal zwanger worden en een Zoon baren, en zij zal Hem de naam Immanuel geven.",vref:"Jesaja 7:14",
+ o:["Koning Achaz is bang. Twee legers trekken op tegen Jeruzalem. Zijn hart en het hart van zijn volk beven ‘zoals de bomen van het woud beven voor de wind’.","God biedt hem een teken aan. Achaz weigert vroom: ‘Ik zal de HEERE niet op de proef stellen.’ Maar achter die woorden zit ongeloof. Hij heeft zijn hoop al op de koning van Assyrië gezet.","Toch geeft God het teken. De maagd zal een Zoon baren, en Zijn naam is Immanuel: God met ons. Matteüs schrijft dat het in Jezus vervuld is (Matteüs 1:23).","God met ons. Niet ver weg, niet tegen ons, maar met ons. Ook in onze angst, en ook als wij zekerheid zoeken op plaatsen waar die niet te vinden is."],
+ v:"Waar zoek jij zekerheid buiten God om, zoals Achaz bij Assyrië?",
+ d:"In welke situatie hebben jullie ‘God met ons’ deze week nodig?",
+ g:"Immanuel, God met ons, U bent nabij als mijn hart beeft. Vergeef mij dat ik zo vaak elders veiligheid zoek. Wees vandaag met ons. Amen.",
+ z:"Psalm 46:1"},
+{t:"Een groot licht",lees:"Jesaja 9:1-6",vers:"Want een Kind is ons geboren, een Zoon is ons gegeven; de heerschappij rust op Zijn schouder. Men noemt Zijn Naam Wonderlijk, Raadsman, Sterke God, Eeuwige Vader, Vredevorst.",vref:"Jesaja 9:5",
+ o:["Zebulon en Naftali lagen in het noorden. Zij werden als eersten door Assyrië onder de voet gelopen. Het donkerste hoekje van het land. Juist daar belooft God: ‘Het volk dat in duisternis ging, ziet een groot licht.’","Jezus begon Zijn prediking in Galilea, in precies dat gebied (Matteüs 4:13-16). Het licht komt eerst waar het het donkerst is.","Dan volgen de namen, en elke naam is een antwoord. Wonderlijk, Raadsman: Hij weet de weg als jij die niet weet. Sterke God: Hij kan wat jij niet kunt. Eeuwige Vader: Hij blijft trouw als alles verandert. Vredevorst: Hij brengt vrede waar onrust is.","In deze korte, donkere decemberdagen is dat goed om te weten. Het licht komt van buiten. Je hoeft het niet zelf te maken."],
+ v:"Welke van deze namen heb jij vandaag het meest nodig? Waarom?",
+ d:"Vertel elkaar welke naam je koos, en bid voor elkaar om die naam.",
+ g:"Wonderlijk, Raadsman, Sterke God, Eeuwige Vader, Vredevorst: schijn met Uw licht in mijn duisternis. Ik heb U nodig. Amen.",
+ z:"Psalm 27:1"},
+{t:"Een Twijg uit de stronk",lees:"Jesaja 11:1-10",vers:"Want er zal een Twijg voortkomen uit de afgehouwen stronk van Isaï, en een Scheut uit zijn wortels zal vrucht dragen.",vref:"Jesaja 11:1",
+ o:["Het koningshuis van David wordt hier vergeleken met een boom die is omgehakt. Er staat alleen nog een stronk. Wie daar langsloopt, verwacht er niets meer van.","Maar uit die dode stronk groeit een twijg. Een klein, groen scheutje. God begint opnieuw, en Hij begint klein.","Op die Twijg rust de Geest van de HEERE: wijsheid en inzicht, raad en kracht, kennis en de vreze van de HEERE. En waar Hij regeert, ontstaat een vrede die alles omkeert: de wolf bij het lam, een kind bij de slang.","Misschien is er iets in je leven dat aanvoelt als een afgehouwen stronk. God is gewend om juist daar te beginnen."],
+ v:"Is er iets in je leven dat als een afgehouwen stronk voelt? Durf je te verwachten dat God daar iets nieuws laat groeien?",
+ d:"Waar zien jullie, samen of apart, iets kleins van God groeien?",
+ g:"Heere, U laat leven groeien uit wat dood lijkt. Ik leg wat in mij afgehakt voelt bij U neer. Laat Uw Geest ook op mij rusten. Amen.",
+ z:"Psalm 72:3"},
+{t:"Troost, troost Mijn volk",lees:"Jesaja 40:1-11",vers:"Troost, troost Mijn volk, zegt uw God. Spreek naar het hart van Jeruzalem.",vref:"Jesaja 40:1-2",
+ o:["Na negenendertig hoofdstukken vol oordeel klinkt opeens dit woord: troost. Tweemaal. God laat Zijn profeet ‘naar het hart’ spreken.","Dan klinkt een stem in de woestijn: ‘Bereid de weg van de HEERE.’ De evangelisten zien hierin Johannes de Doper, die de weg voor Jezus vrijmaakt.","Jesaja is eerlijk over wie wij zijn. ‘Alle vlees is gras.’ Wij verwelken. Maar ‘het woord van onze God houdt voor eeuwig stand’.","En dan het mooiste beeld: als een herder zal Hij Zijn kudde weiden, de lammetjes zal Hij in Zijn armen bijeenbrengen. Troost is bij God geen afleiding en geen goed advies. Troost is een Persoon die komt en je draagt."],
+ v:"Waar verlang jij naar troost? Lees vers 11 nog eens langzaam. Wat zegt het je?",
+ d:"Hoe kunnen jullie elkaar deze week troosten of bemoedigen?",
+ g:"Goede Herder, ik ben als gras, maar Uw woord blijft. Draag mij in Uw armen waar ik moe ben. Spreek naar mijn hart. Amen.",
+ z:"Psalm 42:5"},
+{t:"Kribbe en kruis",lees:"Jesaja 53:1-6",vers:"Maar Hij is om onze overtredingen verwond, om onze ongerechtigheden verbrijzeld. De straf die ons de vrede aanbrengt, was op Hem, en door Zijn striemen is er voor ons genezing gekomen.",vref:"Jesaja 53:5",
+ o:["Een vreemd hoofdstuk voor Advent? Toch niet. ‘Hij is als een loot voor Zijn aangezicht opgeschoten’, staat er, bijna hetzelfde beeld als gisteren. Het Kind dat komt, is de Knecht die lijden zal.","Hij had geen gestalte of glorie die ons aantrok. Dat begon al in Bethlehem. Geen plaats in de herberg, een kribbe als wieg. De vernedering duurde Zijn hele leven.","De Heidelbergse Catechismus zegt het zo: Hij heeft de toorn van God tegen de zonde gedragen ‘de ganse tijd Zijns levens op aarde, maar inzonderheid aan het einde’.","‘Wij dwaalden allen als schapen.’ Allen, ook jij en ik. En de HEERE heeft ‘ons aller ongerechtigheid op Hem doen neerkomen’. Daarom is de kribbe goed nieuws."],
+ v:"Lees vers 5 nog eens, en zeg in plaats van ‘onze’ en ‘ons’: ‘mijn’ en ‘mij’. Wat doet dat met je?",
+ d:"Wat raakt je het meest aan de vernedering van Christus?",
+ g:"Heere Jezus, U bent verwond om mijn overtredingen. Ik kan het niet bevatten. Dank U voor de vrede die U mij aanbrengt. Amen.",
+ z:"Psalm 22:1",hc:"Heidelbergse Catechismus, Zondag 15 (vraag 37)"},
+{t:"Bethlehem, klein onder de duizenden",lees:"Micha 5:1-4",vers:"En u, Bethlehem Efratha, al bent u klein onder de duizenden van Juda, uit u zal Mij voortkomen Die een Heerser zal zijn in Israël. Zijn oorsprong is van oudsher, van eeuwige dagen af.",vref:"Micha 5:1",
+ o:["Bethlehem was een dorp. Te klein om mee te tellen. Maar God kiest het geringe. David kwam er vandaan, de jongste zoon die schapen hoedde. En de grote Zoon van David zou er geboren worden.","Toch is Hij niet zomaar een dorpsjongen. ‘Zijn oorsprong is van oudsher, van eeuwige dagen af.’ Het Kind van Bethlehem is de eeuwige Zoon van God.","Hij zal staan en weiden, als een herder die blijft. En dan dat korte, krachtige zinnetje in vers 4: ‘En Hij zal Vrede zijn.’","Toen Herodes vroeg waar de Christus geboren zou worden, wisten de schriftgeleerden dit vers precies. Maar niemand van hen ging kijken. Je kunt het juiste antwoord weten en toch thuisblijven."],
+ v:"Voel jij je soms te klein of te onbelangrijk voor God? Wat zegt Bethlehem daarover?",
+ d:"Wat betekent ‘Hij zal Vrede zijn’ voor jullie relatie?",
+ g:"Heere, U kiest wat klein is in de ogen van de wereld. Dank U dat ik niet groot hoef te zijn om door U gezien te worden. Wees mijn Herder en mijn Vrede. Amen.",
+ z:"Psalm 84:1"},
+{t:"De HEERE, onze Gerechtigheid",lees:"Jeremia 23:1-6",vers:"In Zijn dagen zal Juda verlost worden en Israël zeker wonen. Dit is Zijn Naam waarmee men Hem zal noemen: DE HEERE, ONZE GERECHTIGHEID.",vref:"Jeremia 23:6",
+ o:["Jeremia spreekt over herders die de kudde verstrooien: koningen die hun volk in de steek laten. Juist dan belooft God een rechtvaardige Spruit voor David.","De laatste koning van Juda heette Zedekia. Zijn naam betekent ‘de HEERE is mijn gerechtigheid’. Maar hij maakte die naam niet waar. Onder zijn bewind viel Jeruzalem.","De Koning die komt, maakt Zijn naam wel waar. Hij heet: de HEERE, onze Gerechtigheid. Niet: de HEERE helpt ons rechtvaardig te worden. Hij is het Zelf.","Dat is het hart van de Reformatie. Wij staan voor God niet in eigen gerechtigheid, maar in die van Christus, ons geschonken ‘alsof ik nooit zonde gehad noch gedaan had’."],
+ v:"Waar probeer jij nog je eigen gerechtigheid op te bouwen voor God of voor mensen?",
+ d:"Hoe merk je in je dagelijks leven dat je uit genade leeft?",
+ g:"Heere Jezus, U bent mijn gerechtigheid. Ik heb niets om mee te komen. Bekleed mij met Uw gerechtigheid en laat mij daarin rusten. Amen.",
+ z:"Psalm 85:3",hc:"Heidelbergse Catechismus, Zondag 23 (vraag 60)"},
+{t:"Ik zend Mijn engel",lees:"Maleachi 3:1-3",vers:"Zie, Ik zend Mijn engel, die voor Mijn aangezicht de weg gereed zal maken. Dan zal plotseling naar Zijn tempel komen de Heere Die u zoekt.",vref:"Maleachi 3:1",
+ o:["Met Maleachi sluit het Oude Testament. Daarna volgen ongeveer vierhonderd jaar waarin geen profeet meer spreekt. Vierhonderd jaar wachten op een nieuw woord.","Het laatste dat klinkt, is een belofte: Ik zend een wegbereider, en dan komt de Heere Zelf. Maar Maleachi zegt er meteen bij: ‘Wie zal de dag van Zijn komst kunnen verdragen?’ Hij is als het vuur van een edelsmid.","Advent is dus niet alleen gezellig. Het is ook een tijd om je hart te onderzoeken. De Heere die komt, is heilig.","En toch waren er mensen die al die stille eeuwen bleven wachten: Zacharias en Elisabet, Simeon, Anna. Morgen ontmoeten we de eersten van hen. God zweeg, maar Hij was niet vergeten."],
+ v:"Hoe ga jij om met tijden waarin God lijkt te zwijgen?",
+ d:"Wat zou je willen ‘opruimen’ in je hart voordat het Kerst is?",
+ g:"HEERE van de legermachten, U komt, en U bent heilig. Louter mij. Leer mij geduldig wachten, ook als U zwijgt. Amen.",
+ z:"Psalm 130:3"},
+{t:"Uw gebed is verhoord",lees:"Lukas 1:5-17",vers:"Maar de engel zei tegen hem: Wees niet bevreesd, Zacharias, want uw gebed is verhoord, en uw vrouw Elisabet zal u een zoon baren en u moet hem de naam Johannes geven.",vref:"Lukas 1:13",
+ o:["Na vierhonderd jaar stilte spreekt God weer. Niet in een paleis, maar in de tempel, tegen een oude priester die gewoon zijn dienst doet.","Zacharias en Elisabet waren ‘beiden rechtvaardig voor God’. Toch hadden ze geen kinderen, en ze waren oud. Er zal veel gebeden zijn in dat huis, en waarschijnlijk was dat gebed allang stilgevallen.","‘Uw gebed is verhoord.’ God had het niet vergeten. Hij had het bewaard tot Zijn tijd.","De naam van het kind is Johannes: ‘de HEERE is genadig’. Hij zal de weg bereiden voor de Heere, precies zoals Maleachi beloofde. God knoopt de draad weer op waar Hij hem had laten liggen."],
+ v:"Is er een gebed dat jij hebt opgegeven? Breng het vandaag opnieuw bij God.",
+ d:"Waarvoor willen jullie samen blijven bidden, ook als het lang duurt?",
+ g:"Heere, U vergeet geen enkel gebed. Ik breng U opnieuw wat ik bijna had losgelaten. Uw wil geschiede, op Uw tijd. Amen.",
+ z:"Psalm 116:1"},
+{t:"Negen maanden stilte",lees:"Lukas 1:18-25",vers:"…omdat u mijn woorden niet geloofd hebt, die op hun tijd vervuld zullen worden.",vref:"Lukas 1:20",
+ o:["Zacharias krijgt het mooiste nieuws van zijn leven en vraagt: ‘Waaraan zal ik dit weten?’ Hij wil een bewijs. En hij krijgt er een, maar anders dan hij dacht: hij kan niet meer spreken.","Is dat een straf? Ook. Maar het wordt ook een leerschool. Negen maanden stilte. Negen maanden kijken hoe God doet wat Hij gezegd heeft, zonder dat Zacharias er iets aan kan toevoegen.","Gods woorden worden vervuld ‘op hun tijd’, ook als wij twijfelen. Ons ongeloof houdt God niet tegen. Wel missen we er de vreugde door.","Elisabet zegt intussen eenvoudig: ‘Zo heeft de Heere aan mij gedaan.’ Soms is zwijgen en verwonderen het beste antwoord op wat God doet."],
+ v:"Wat zou God jou willen leren in een moment van stilte? Neem vandaag nog een minuut extra stilte.",
+ d:"Waar twijfelde jij dit jaar, en hoe bleek God trouw?",
+ g:"Heere, vergeef mij mijn twijfel. Maak mij stil voor U, zodat ik zie wat U doet. Uw woorden worden vervuld op hun tijd. Amen.",
+ z:"Psalm 62:1"},
+{t:"Laat met mij gebeuren naar uw woord",lees:"Lukas 1:26-38",vers:"En Maria zei: Zie, de dienares van de Heere; laat met mij gebeuren naar uw woord.",vref:"Lukas 1:38",
+ o:["Nazareth was een onbekend dorp. Maria een gewoon meisje, ondertrouwd met Jozef. Daar komt de engel. ‘U hebt genade gevonden bij God.’ Genade, geen verdienste.","Maria vraagt ook iets: ‘Hoe zal dat gebeuren?’ Toch is haar vraag anders dan die van Zacharias. Hij wilde een bewijs; zij vraagt hoe het zal gaan. Het antwoord: de Heilige Geest zal over u komen. ‘Want voor God zal geen ding onmogelijk zijn.’","Dan zegt ze ja. Ze weet dat dit haar naam kan kosten, haar verloving, haar toekomst. ‘Laat met mij gebeuren naar uw woord.’","De Catechismus belijdt dat de eeuwige Zoon van God hier ‘de ware menselijke natuur aangenomen heeft’. God wordt mens in de schoot van een gewoon meisje dat ja zei."],
+ v:"Wat zou ‘laat met mij gebeuren naar Uw woord’ voor jou vandaag concreet betekenen?",
+ d:"Waar vraagt God van jullie samen om ‘ja’ te zeggen?",
+ g:"Heere, ik wil Uw dienaar zijn, Uw dienares. Ik geef mij aan U over, ook waar ik niet weet hoe het zal gaan. Laat met mij gebeuren naar Uw woord. Amen.",
+ z:"Psalm 25:2",hc:"Heidelbergse Catechismus, Zondag 14 (vraag 35)"},
+{t:"Mijn ziel maakt de Heere groot",lees:"Lukas 1:39-56",vers:"Mijn ziel maakt de Heere groot, en mijn geest verheugt zich in God, mijn Zaligmaker.",vref:"Lukas 1:46-47",
+ o:["Maria gaat haastig naar het bergland, naar Elisabet. Twee vrouwen die allebei iets onmogelijks meemaken. Het kind in Elisabets schoot springt op van vreugde.","‘Zalig is zij die geloofd heeft.’ Elisabet bemoedigt Maria, nog voordat er iets te zien is.","Dan zingt Maria. Haar lied zit vol woorden uit de Psalmen en uit het gebed van Hanna. Ze zingt over een God die hoogmoedigen verstrooit en nederigen verhoogt, die hongerigen met goede dingen vervult en rijken met lege handen wegstuurt.","Maria prijst God voor wat Hij nog moet doen, alsof het al gebeurd is. Zo zeker is ze van Zijn beloften. Lofprijzing is hier geen gevoel, maar geloof dat zingt."],
+ v:"Waarvoor kun jij God vandaag groot maken, ook voor iets wat je nog niet ziet?",
+ d:"Bemoedig elkaar zoals Elisabet en Maria: noem iets waarin je Gods werk in de ander ziet.",
+ g:"Mijn ziel maakt U groot, Heere. U ziet de nederigen aan. Dank U voor Uw barmhartigheid van generatie op generatie. Amen.",
+ z:"Lofzang van Maria:1"},
+{t:"Jozef, de rechtvaardige",lees:"Matteüs 1:18-25",vers:"En zij zal een Zoon baren en u moet Hem de naam Jezus geven, want Hij zal Zijn volk zalig maken van hun zonden.",vref:"Matteüs 1:21",
+ o:["Jozef staat voor een onmogelijke keuze. Maria is zwanger, en het kind is niet van hem. Hij is ‘rechtvaardig’ en wil haar niet te schande maken. Hij wil haar in stilte verlaten.","Dan spreekt God in een droom. ‘Wees niet bevreesd.’ En Jozef doet wat hem gezegd wordt. Opvallend: in de hele Bijbel staat geen enkel woord dat Jozef zelf zegt. Zijn geloof spreekt in wat hij doet.","Jozefs plannen voor zijn huwelijk werden volledig doorkruist. Maar in die doorkruising kwam de Zaligmaker in zijn huis.","Hij geeft het Kind de naam die God gekozen heeft: Jezus, want Hij zal Zijn volk zalig maken van hun zonden. Dat is de kern van Kerst."],
+ v:"Hoe ga jij om met momenten waarop God jouw plannen doorkruist?",
+ d:"Welke plannen voor jullie toekomst willen jullie in Gods hand leggen?",
+ g:"Heere, U doorkruist soms mijn plannen. Geef mij het vertrouwen van Jozef om te doen wat U zegt. Dank U dat Jezus mijn Zaligmaker is. Amen.",
+ z:"Psalm 91:1",hc:"Heidelbergse Catechismus, Zondag 11 (vraag 29)"},
+{t:"De Opgaande Zon uit de hoogte",lees:"Lukas 1:57-80",vers:"…door de innige barmhartigheid van onze God, waarmee de Opgaande Zon uit de hoogte ons bezocht heeft, om te verschijnen aan hen die in duisternis en schaduw van de dood zitten.",vref:"Lukas 1:78-79",
+ o:["Johannes wordt geboren. De familie wil hem naar zijn vader noemen, maar Zacharias schrijft op een schrijftafeltje: ‘Johannes is zijn naam.’ Op dat moment gaat zijn mond open.","Zijn eerste woorden na negen maanden zwijgen zijn een lofzang. Hij zingt over Gods verbond met Abraham (dag 2), over het huis van David (dag 5). Alle draden komen samen.","En dan dat prachtige beeld: ‘de Opgaande Zon uit de hoogte’. Na een lange nacht breekt het licht door.","Dat licht komt ‘om onze voeten te richten op de weg van de vrede’. Advent loopt naar het licht toe. Nog een paar dagen."],
+ v:"Zacharias’ eerste woorden na de stilte waren lof. Wat zouden jouw eerste woorden tegen God zijn?",
+ d:"Waar hopen jullie dat de Opgaande Zon dit jaar licht brengt?",
+ g:"Geloofd zij de Heere, de God van Israël, omdat Hij Zijn volk bezocht heeft. Richt mijn voeten op de weg van de vrede. Amen.",
+ z:"Lofzang van Zacharias:1"},
+{t:"Uw Koning komt",lees:"Zacharia 9:9-10",vers:"Verheug u zeer, dochter van Sion, juich, dochter van Jeruzalem! Zie, uw Koning zal tot u komen, rechtvaardig en Zich verlossing verschaffend, nederig en rijdend op een ezel.",vref:"Zacharia 9:9",
+ o:["De vierde kaars brandt. Vandaag een vers dat we kennen van de intocht in Jeruzalem. Toch hoort het ook bij Advent: het gaat over de Koning die komt.","Andere koningen kwamen op een strijdros. Deze Koning komt op een ezel. Rechtvaardig, Zich verlossing verschaffend, nederig. Hij komt niet om te veroveren, maar om te redden.","Psalm 24 zingt: ‘Verhoogt, o poorten, nu den boog.’ De poorten moeten open, want de Koning der ere wil binnenkomen.","Paul Gerhardt schreef het lied ‘Hoe zal ik U ontvangen’. Die vraag is de vraag van deze hele tijd. Er is maar één antwoord: de poort openzetten en Hem laten binnenkomen, zoals Hij is."],
+ v:"Welke ‘poort’ in je hart, je agenda of je leven wil je voor Hem openzetten?",
+ d:"Hoe willen jullie de kerstdagen zo invullen dat er ruimte is voor Hem?",
+ g:"Koning der ere, kom binnen. U bent rechtvaardig en U bent mijn Redder. Ik zet de poorten open. Hoe zal ik U ontvangen? Leer het mij. Amen.",
+ z:"Psalm 24:4"},
+{t:"De volheid van de tijd",lees:"Galaten 4:4-7",vers:"Maar toen de volheid van de tijd gekomen was, heeft God Zijn Zoon uitgezonden, geboren uit een vrouw, geboren onder de wet.",vref:"Galaten 4:4",
+ o:["God heeft een agenda. Na de belofte in de hof, na Abraham, na David, na de profeten en de vierhonderd stille jaren kwam ‘de volheid van de tijd’. Geen dag te vroeg, geen dag te laat.","God zond Zijn Zoon. ‘Geboren uit een vrouw’: Hij werd echt mens. ‘Geboren onder de wet’: Hij stelde Zich onder dezelfde eisen als wij, om ons te verlossen van de vloek die wij verdienden.","Waarom? Opdat wij het recht van kinderen zouden ontvangen. Kerst gaat over adoptie. De Zoon werd mens, opdat mensen kinderen van God zouden worden.","En dan mag je, door de Geest, roepen: ‘Abba, Vader.’ Je bent geen slaaf meer, maar kind en erfgenaam."],
+ v:"Wat betekent het voor jou om God ‘Abba, Vader’ te mogen noemen?",
+ d:"Waar zie je Gods precieze timing in jullie leven of in jullie relatie?",
+ g:"Abba, Vader, dank U dat U Uw Zoon zond toen de tijd vol was. Dank U dat ik Uw kind mag zijn. Amen.",
+ z:"Psalm 103:1"},
+{t:"Hij heeft Zichzelf ontledigd",lees:"Filippenzen 2:1-11",vers:"Hij, Die in de gestalte van God was, heeft het niet als roof geacht God gelijk te zijn, maar heeft Zichzelf ontledigd door de gestalte van een slaaf aan te nemen, en is aan de mensen gelijk geworden.",vref:"Filippenzen 2:6-7",
+ o:["Paulus schrijft dit niet als kerstverhaal. Hij schrijft het aan een gemeente waar mensen elkaar het licht in de ogen niet gunnen. ‘Laat dezelfde gezindheid in u zijn die ook in Christus Jezus was.’","Christus was God, maar Hij hield daar niet aan vast. Hij daalde af. Van de hemel naar een stal, van een stal naar een kruis. Kerst is de eerste trede van die weg omlaag.","Juist daarom heeft God Hem ‘uitermate verhoogd’. Voor Hem zal zich elke knie buigen.","De weg van Christus wordt zo ook de weg voor ons, in de kerk en ook in een relatie: in nederigheid de ander belangrijker achten dan jezelf (vers 3)."],
+ v:"Waar kun jij deze week de minste zijn, zoals Christus?",
+ d:"Hoe kunnen jullie elkaar deze dagen concreet dienen?",
+ g:"Heere Jezus, U werd de minste om mij te redden. Neem mijn trots weg en geef mij Uw gezindheid, in mijn huis, in mijn werk en in mijn relatie. Amen.",
+ z:"Psalm 8:1"},
+{t:"Geen plaats in de herberg",lees:"Lukas 2:1-7",vers:"En zij bracht haar eerstgeboren Zoon ter wereld, wikkelde Hem in doeken en legde Hem neer in de kribbe, omdat er voor hen geen plaats was in de herberg.",vref:"Lukas 2:7",
+ o:["Keizer Augustus geeft een bevel. Hij denkt dat hij de wereld bestuurt. Maar zijn volkstelling brengt Jozef en Maria precies naar Bethlehem, zoals Micha had gezegd (dag 11).","Dan gebeurt het, zonder enige omhaal. Lukas beschrijft het in één vers. Een geboorte, doeken, een voerbak. ‘Omdat er voor hen geen plaats was.’","De Schepper van hemel en aarde past in een kribbe. Hij komt niet waar het mooi en klaar is. Hij komt waar het gewoon en armoedig is.","Voor ons is december vaak vol. Volle agenda’s, volle tafels, volle hoofden. De vraag van vandaag is eenvoudig: is er bij jou plaats?"],
+ v:"Wat neemt in deze drukke dagen de plaats in die eigenlijk voor Hem is?",
+ d:"Hoe kunnen jullie morgen en overmorgen bewust ruimte maken voor stilte en aanbidding?",
+ g:"Heere Jezus, U kwam in een kribbe omdat er geen plaats was. Maak in mij plaats voor U. Kom in het gewone van mijn leven. Amen.",
+ z:"Psalm 113:3"},
+{t:"Het Woord is vlees geworden",lees:"Johannes 1:1-14",vers:"En het Woord is vlees geworden en heeft onder ons gewoond, en wij hebben Zijn heerlijkheid aanschouwd, een heerlijkheid als van de Eniggeborene van de Vader, vol van genade en waarheid.",vref:"Johannes 1:14",
+ o:["Het is kerstavond. Johannes begint zijn evangelie niet bij de stal, maar bij het allereerste begin. ‘In het begin was het Woord, en het Woord was bij God, en het Woord was God.’","Door Hem zijn alle dingen gemaakt. Hij is het licht dat in de duisternis schijnt. En dan het wonder: dit Woord werd vlees. Geen schijnmens, maar echt mens, met een lichaam dat honger had en moe werd.","‘Hij is gekomen tot het Zijne, en de Zijnen hebben Hem niet aangenomen.’ Dat is de pijn van Kerst. ‘Maar allen die Hem aangenomen hebben, hun heeft Hij het recht gegeven kinderen van God te worden.’","Vol van genade en waarheid. Niet alleen waarheid die je aanklaagt, niet alleen genade die alles goedpraat. Beide, volkomen, in Hem."],
+ v:"Heb jij Hem aangenomen? Zeg het vanavond in eenvoudige woorden tegen God.",
+ d:"Wat betekent het voor jou dat God echt mens werd?",
+ g:"Eeuwig Woord, U werd vlees en woonde onder ons. Ik neem U aan, met lege handen. Wees vanavond en altijd mijn licht. Amen.",
+ z:"Psalm 36:2"},
+{t:"Heden voor u geboren",lees:"Lukas 2:8-20",vers:"Wees niet bevreesd, want zie, ik verkondig u grote blijdschap, die voor heel het volk zal zijn, namelijk dat heden voor u geboren is de Zaligmaker, Die Christus de Heere is, in de stad van David.",vref:"Lukas 2:10-11",
+ o:["Het is Kerstfeest. Het eerste nieuws gaat niet naar het paleis, maar naar herders in het veld. Mensen die ’s nachts werkten en door velen werden geminacht.","‘Wees niet bevreesd.’ Het nieuws is voor hen, en voor ons: heden is voor u geboren de Zaligmaker. Het teken is gewoon: een Kind in doeken, in een kribbe. En dan zingt de hemel: ‘Eer zij God in de hoogste hemelen.’","De herders gaan, zien, vertellen, en keren terug terwijl zij God verheerlijken en prijzen. Hun werk is hetzelfde gebleven, maar zij zijn veranderd.","En Maria? ‘Maria bewaarde al deze woorden en overdacht ze in haar hart.’ Na vijfentwintig dagen mag jij dat ook doen. Bewaar wat je gehoord hebt, en blijf het overdenken."],
+ v:"Wat wil jij uit deze vijfentwintig dagen bewaren en blijven overdenken in je hart?",
+ d:"Als jullie willen: lees elkaar iets voor uit wat je deze weken hebt opgeschreven.",
+ g:"Eer zij God in de hoogste hemelen. Dank U, Vader, voor de Zaligmaker, Christus de Heere. Laat mij, zoals de herders, terugkeren in het gewone leven, U prijzend. Amen.",
+ z:"Psalm 98:1"}
+];
+
+/* Opslag per lezer: a = Geert, b = Sophie */
+const KEY="advent2026:v1";
+const STANDAARD={a:"Geert",b:"Sophie"};
+let state={cur:"a",r:{a:{naam:"Geert",done:{},notes:{}},b:{naam:"Sophie",done:{},notes:{}}}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.r)state=Object.assign(state,s);}catch(e){}
+["a","b"].forEach(k=>{if(!state.r[k])state.r[k]={naam:"",done:{},notes:{}};if(!state.r[k].naam)state.r[k].naam=STANDAARD[k]});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}}
+const R=()=>state.r[state.cur];
+const naamVan=k=>state.r[k].naam||STANDAARD[k];
+
+/* Datum */
+const now=new Date();
+const y=now.getFullYear(),m=now.getMonth(),dd=now.getDate();
+let today=0; // dagnummer in december 2026, 0 = nog niet begonnen
+if(y>2026||(y===2026&&m===11&&dd>25))today=26; else if(y===2026&&m===11)today=dd;
+const startDay=today<1?1:today>25?25:today;
+const ZONDAGEN=[new Date(2026,10,29),new Date(2026,11,6),new Date(2026,11,13),new Date(2026,11,20)];
+const KERST=new Date(2026,11,25);
+const WEEKDAG=["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"];
+function datum(n){const d=new Date(2026,11,n);return WEEKDAG[d.getDay()]+" "+n+" december"}
+function weekVan(n){return WEKEN.find(w=>n>=w.van&&n<=w.tot)}
+
+/* Krans */
+function krans(){
+  const el=document.getElementById("krans");const t=new Date(y,m,dd);
+  const names=["1e","2e","3e","4e"];
+  let h="";
+  ZONDAGEN.forEach((z,i)=>{const lit=t>=z;h+=`<div class="candle${lit?" lit":""}"><div class="flame"></div><div class="wick"></div><div class="stick" style="height:${78-i*8}px"></div><span>${names[i]} advent</span></div>`});
+  const kl=t>=KERST;
+  h+=`<div class="candle white${kl?" lit":""}"><div class="flame"></div><div class="wick"></div><div class="stick" style="height:92px"></div><span>Kerst</span></div>`;
+  el.innerHTML=h;
+}
+
+/* Lezer */
+const rA=document.getElementById("rA"),rB=document.getElementById("rB"),rname=document.getElementById("rname");
+function lezer(){
+  rA.textContent=naamVan("a");rB.textContent=naamVan("b");
+  rA.setAttribute("aria-pressed",state.cur==="a");rB.setAttribute("aria-pressed",state.cur==="b");
+  rname.value=R().naam||"";rname.placeholder=STANDAARD[state.cur];
+}
+rA.onclick=()=>{state.cur="a";save();lezer();weg();toon(cur)};
+rB.onclick=()=>{state.cur="b";save();lezer();weg();toon(cur)};
+rname.oninput=()=>{R().naam=rname.value.trim();save();(state.cur==="a"?rA:rB).textContent=naamVan(state.cur)};
+
+/* Weg */
+function weg(){
+  const el=document.getElementById("weg");let h="";
+  WEKEN.forEach(w=>{
+    h+=`<div class="week"><div class="label">${w.sub}<b>${w.naam}</b></div><div class="dots">`;
+    for(let n=w.van;n<=w.tot;n++){
+      const c=["dot"];if(R().done[n])c.push("done");if(n===today)c.push("today");if(today<n)c.push("future");if(n===25)c.push("xmas");
+      h+=`<button type="button" class="${c.join(" ")}" data-n="${n}" ${n===cur?'aria-current="true"':""} aria-label="Dag ${n}, ${datum(n)}${R().done[n]?", doorlopen":""}">${n}</button>`;
+    }
+    h+=`</div></div>`;
+  });
+  h+=`<div><button type="button" class="btn ghost" id="toonNotes" style="font-size:.82rem;padding:.45rem 1rem">Aantekeningen van ${esc(naamVan(state.cur))}</button></div>`;
+  el.innerHTML=h;
+  el.querySelectorAll(".dot").forEach(b=>b.onclick=()=>{location.hash="dag-"+b.dataset.n});
+  document.getElementById("toonNotes").onclick=notities;
+}
+
+/* Dag */
+let cur=startDay,timerId=null;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function toon(n){
+  cur=n;clearInterval(timerId);timerId=null;
+  document.getElementById("notes").hidden=true;
+  const D=DAGEN[n-1],w=weekVan(n),done=!!R().done[n];
+  let notice="";
+  if(today<1&&n===1)notice=`<p class="notice">Advent is begonnen. Op 1 december start dag 1; je kunt hem nu alvast lezen.</p>`;
+  else if(n>today&&today>=1&&today<=25)notice=`<p class="notice">Deze dag is nog niet aan de beurt. Wachten hoort bij Advent, maar je mag vooruit kijken.</p>`;
+  const naam=esc(naamVan(state.cur));
+  document.getElementById("dag").innerHTML=`
+  <article aria-labelledby="dtitel">
+    <div class="dayhead">
+      <div class="meta"><span class="label">Dag ${n} · ${datum(n)}</span><span class="label">${w.sub} · ${w.naam}</span></div>
+      <h2 id="dtitel">${D.t}</h2>
+      ${notice}
+    </div>
+
+    <section class="step"><div class="min">1 MIN</div><div class="body">
+      <h3>Stil worden</h3>
+      <p>Zoek een rustige plek. Leg je telefoon weg of zet hem op stil. Vraag in een paar woorden of God Zelf tot je wil spreken door Zijn Woord.</p>
+      <button type="button" class="timer" id="timer">Een minuut stilte</button>
+    </div></section>
+
+    <section class="step"><div class="min">3 MIN</div><div class="body">
+      <h3>Lezen</h3>
+      <p>Lees <span class="ref">${D.lees}</span> in je Bijbel, rustig en bij voorkeur hardop.</p>
+      <blockquote class="verse">${D.vers}<cite>${D.vref} · HSV</cite></blockquote>
+    </div></section>
+
+    <section class="step"><div class="min">3 MIN</div><div class="body">
+      <h3>Overdenken</h3>
+      ${D.o.map(p=>`<p>${p}</p>`).join("")}
+      ${D.hc?`<p class="small">Lees ook: ${D.hc}</p>`:""}
+    </div></section>
+
+    <section class="step"><div class="min">2 MIN</div><div class="body">
+      <h3>Nadenken en opschrijven</h3>
+      <p>${D.v}</p>
+      <label for="note" class="small">${naam}, wat je hier schrijft, ziet alleen jij.</label>
+      <textarea id="note" placeholder="Een paar zinnen is genoeg.">${esc(R().notes[n]||"")}</textarea>
+      <div class="saved" id="saved" aria-live="polite"></div>
+    </div></section>
+
+    <section class="step"><div class="min">1 MIN</div><div class="body">
+      <h3>Bidden en zingen</h3>
+      <p class="prayer">${D.g}</p>
+      <p class="small">Breng daarna in eigen woorden bij God wat je bezighoudt, en bid ook voor elkaar.</p>
+      <div class="sing"><span class="label">Om te zingen</span><span>${D.z}</span></div>
+    </div></section>
+
+    <div class="share">
+      <span class="label">Om samen te delen</span>
+      <p>${D.d}</p>
+      <p class="small">Bewaar deze vraag voor een moment dat jullie elkaar zien of spreken.</p>
+    </div>
+
+    <div class="finish">
+      <button type="button" class="btn${done?" ghost":""}" id="klaar">${done?"Doorlopen ✓":"Ik heb deze dag doorlopen"}</button>
+      <div class="nav">
+        <button type="button" id="vorige" ${n<=1?"disabled":""}>‹ Vorige</button>
+        <button type="button" id="volgende" ${n>=25?"disabled":""}>Volgende ›</button>
+      </div>
+    </div>
+  </article>`;
+  const note=document.getElementById("note"),saved=document.getElementById("saved");let st;
+  note.oninput=()=>{clearTimeout(st);st=setTimeout(()=>{R().notes[n]=note.value;saved.textContent=save()?"Bewaard":"Kon niet bewaren in deze browser"},400)};
+  document.getElementById("klaar").onclick=()=>{R().done[n]=!R().done[n];save();toon(n)};
+  document.getElementById("vorige").onclick=()=>{location.hash="dag-"+(n-1)};
+  document.getElementById("volgende").onclick=()=>{location.hash="dag-"+(n+1)};
+  const tb=document.getElementById("timer");
+  tb.onclick=()=>{
+    if(timerId){clearInterval(timerId);timerId=null;tb.classList.remove("running");tb.textContent="Een minuut stilte";return}
+    let s=60;tb.classList.add("running");tb.textContent="Stil · 1:00";
+    timerId=setInterval(()=>{s--;tb.textContent="Stil · 0:"+String(s).padStart(2,"0");
+      if(s<=0){clearInterval(timerId);timerId=null;tb.classList.remove("running");tb.textContent="Lees nu verder"}},1000);
+  };
+  weg();
+}
+
+/* Alle aantekeningen */
+function notities(){
+  const el=document.getElementById("notes");
+  const items=DAGEN.map((D,i)=>({n:i+1,D,t:(R().notes[i+1]||"").trim()})).filter(x=>x.t);
+  el.innerHTML=`<h2 style="font-size:1.9rem">Aantekeningen van ${esc(naamVan(state.cur))}</h2>`+
+    (items.length?items.map(x=>`<div class="item"><span class="label">Dag ${x.n} · ${x.D.t}</span><p class="small" style="font-style:italic">${x.D.v}</p><p>${esc(x.t)}</p></div>`).join("")
+    :`<p class="small">Nog niets opgeschreven. Bij elke dag staat een vraag met ruimte om je gedachten te noteren; die verschijnen hier.</p>`)+
+    `<div><button type="button" class="btn ghost" id="terug">Terug naar dag ${cur}</button></div>`;
+  el.hidden=false;document.getElementById("dag").innerHTML="";
+  document.getElementById("terug").onclick=()=>toon(cur);
+  el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function route(){
+  const mt=/^#dag-(\d{1,2})$/.exec(location.hash);
+  let n=mt?parseInt(mt[1],10):startDay;if(!(n>=1&&n<=25))n=startDay;
+  toon(n);
+  if(mt)document.getElementById("dag").scrollIntoView({behavior:"smooth",block:"start"});
+}
+window.addEventListener("hashchange",route);
+krans();lezer();route();
+</script>
+</body>
+</html>
